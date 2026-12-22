@@ -1,7 +1,57 @@
 const navToggle=document.querySelector('.nav-toggle');
 const nav=document.querySelector('.nav');
+const navLinks=Array.from(document.querySelectorAll('.nav a[href^="#"]'));
+const navSections=navLinks
+  .map(link=>({link,section:document.querySelector(link.getAttribute('href'))}))
+  .filter(item=>item.section);
+
+function setActiveNav(id){
+  navLinks.forEach(link=>{
+    const isActive=link.getAttribute('href')===`#${id}`;
+    link.classList.toggle('active',isActive);
+    if(isActive) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+}
+
+let scrollTicking=false;
+function updateActiveNav(){
+  scrollTicking=false;
+  if(!navSections.length) return;
+  const triggerY=window.innerHeight*0.35;
+  const nearBottom=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-24;
+  if(nearBottom){
+    setActiveNav(navSections[navSections.length-1].section.id);
+    return;
+  }
+  let currentId='';
+  for(const {section} of navSections){
+    if(section.getBoundingClientRect().top<=triggerY){
+      currentId=section.id;
+    }
+  }
+  setActiveNav(currentId);
+}
+
+window.addEventListener('scroll',()=>{
+  if(!scrollTicking){
+    scrollTicking=true;
+    requestAnimationFrame(updateActiveNav);
+  }
+},{passive:true});
+window.addEventListener('hashchange',()=>{
+  const id=location.hash.replace('#','');
+  if(id) setActiveNav(id);
+});
+updateActiveNav();
+
 navToggle?.addEventListener('click',()=>{const open=nav.classList.toggle('open');navToggle.setAttribute('aria-expanded',open)});
-document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
+navLinks.forEach(a=>a.addEventListener('click',()=>{
+  nav.classList.remove('open');
+  navToggle?.setAttribute('aria-expanded','false');
+  const id=a.getAttribute('href').replace('#','');
+  if(id) setActiveNav(id);
+}));
 document.getElementById('year').textContent=new Date().getFullYear();
 
 const contactEmail='klonixtechnologies@gmail.com';
