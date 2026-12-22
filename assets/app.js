@@ -6,14 +6,46 @@ document.getElementById('year').textContent=new Date().getFullYear();
 
 const contactEmail='klonixtechnologies@gmail.com';
 const form=document.getElementById('contactForm');
-form?.addEventListener('submit',(e)=>{
+form?.addEventListener('submit',async(e)=>{
   e.preventDefault();
   const data=new FormData(form);
-  const name=data.get('name'), email=data.get('email'), message=data.get('message');
-  const subject=encodeURIComponent(`Klonix Technologies enquiry from ${name}`);
-  const body=encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
-  window.location.href=`mailto:${contactEmail}?subject=${subject}&body=${body}`;
-  document.getElementById('formNote').textContent=`Your email app should now be open with your enquiry addressed to ${contactEmail}.`;
+  if(data.get('_honey')) return;
+  const name=String(data.get('name')||'').trim();
+  const email=String(data.get('email')||'').trim();
+  const message=String(data.get('message')||'').trim();
+  const btn=form.querySelector('button[type="submit"]');
+  const note=document.getElementById('formNote');
+  const origLabel=btn.textContent;
+  btn.disabled=true;
+  btn.textContent='Sending enquiry...';
+  note.style.color='';
+  note.textContent=`Sending your enquiry to ${contactEmail}...`;
+  try{
+    const res=await fetch(`https://formsubmit.co/ajax/${contactEmail}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({
+        name,
+        email,
+        message,
+        _subject:`Klonix Technologies enquiry from ${name}`,
+        _template:'table',
+        _captcha:'false'
+      })
+    });
+    if(!res.ok) throw new Error('Submission failed');
+    form.reset();
+    note.style.color='#67e8f9';
+    note.textContent=`Enquiry sent to ${contactEmail}. We’ll get back to you shortly.`;
+  }catch{
+    const subject=encodeURIComponent(`Klonix Technologies enquiry from ${name}`);
+    const body=encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+    window.location.href=`mailto:${contactEmail}?subject=${subject}&body=${body}`;
+    note.textContent=`Could not send automatically—opening your email app addressed to ${contactEmail}.`;
+  }finally{
+    btn.disabled=false;
+    btn.textContent=origLabel;
+  }
 });
 
 const observer=new IntersectionObserver((entries)=>{
