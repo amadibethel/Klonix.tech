@@ -4,6 +4,7 @@ navToggle?.addEventListener('click',()=>{const open=nav.classList.toggle('open')
 document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
 document.getElementById('year').textContent=new Date().getFullYear();
 
+const contactEmail='klonixtechnologies@gmail.com';
 const form=document.getElementById('contactForm');
 form?.addEventListener('submit',(e)=>{
   e.preventDefault();
@@ -11,8 +12,8 @@ form?.addEventListener('submit',(e)=>{
   const name=data.get('name'), email=data.get('email'), message=data.get('message');
   const subject=encodeURIComponent(`Klonix Technologies enquiry from ${name}`);
   const body=encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
-  window.location.href=`mailto:?subject=${subject}&body=${body}`;
-  document.getElementById('formNote').textContent='Your email app should now be open. Add Klonix Technologies’ contact email before sending.';
+  window.location.href=`mailto:${contactEmail}?subject=${subject}&body=${body}`;
+  document.getElementById('formNote').textContent=`Your email app should now be open with your enquiry addressed to ${contactEmail}.`;
 });
 
 const observer=new IntersectionObserver((entries)=>{
