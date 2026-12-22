@@ -19,7 +19,7 @@ form?.addEventListener('submit',async(e)=>{
   btn.disabled=true;
   btn.textContent='Sending enquiry...';
   note.style.color='';
-  note.textContent=`Sending your enquiry to ${contactEmail}...`;
+  note.textContent='Sending your enquiry...';
   try{
     const res=await fetch(`https://formsubmit.co/ajax/${contactEmail}`,{
       method:'POST',
@@ -36,12 +36,12 @@ form?.addEventListener('submit',async(e)=>{
     if(!res.ok) throw new Error('Submission failed');
     form.reset();
     note.style.color='#67e8f9';
-    note.textContent=`Enquiry sent to ${contactEmail}. We’ll get back to you shortly.`;
+    note.textContent='Enquiry sent! We’ll get back to you shortly.';
   }catch{
     const subject=encodeURIComponent(`Klonix Technologies enquiry from ${name}`);
     const body=encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
     window.location.href=`mailto:${contactEmail}?subject=${subject}&body=${body}`;
-    note.textContent=`Could not send automatically—opening your email app addressed to ${contactEmail}.`;
+    note.textContent='Could not send automatically—opening your email app to send your enquiry.';
   }finally{
     btn.disabled=false;
     btn.textContent=origLabel;
